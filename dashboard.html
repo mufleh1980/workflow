@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – Workflow System{% endblock %}
+
+{% block content %}
+
+<div style="font-size:20px; font-weight:800; color:#1a3c5e; margin-bottom:24px;">
+  📊 Project Dashboard
+</div>
+
+<!-- Summary stat cards -->
+<div class="stat-row">
+  <div class="stat-card">
+    <div class="num">{{ total }}</div>
+    <div class="lbl">Total Tasks</div>
+  </div>
+  <div class="stat-card green">
+    <div class="num">{{ completed }}</div>
+    <div class="lbl">Completed</div>
+  </div>
+  <div class="stat-card orange">
+    <div class="num">{{ in_prog }}</div>
+    <div class="lbl">In Progress</div>
+  </div>
+  <div class="stat-card">
+    <div class="num">{{ not_start }}</div>
+    <div class="lbl">Not Started</div>
+  </div>
+  <div class="stat-card red">
+    <div class="num">{{ overdue }}</div>
+    <div class="lbl">Overdue</div>
+  </div>
+</div>
+
+<!-- Overall progress bar -->
+<div class="card" style="padding: 20px 30px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <span style="font-size:13px; font-weight:700; color:#1a3c5e;">Overall Completion</span>
+    <span style="font-size:14px; font-weight:800; color:#2e75b6;">{{ pct }}%</span>
+  </div>
+  <div class="progress-wrap" style="height:12px;">
+    <div class="progress-bar" style="width:{{ pct }}%;"></div>
+  </div>
+</div>
+
+<!-- Per-project breakdown -->
+<div class="card">
+  <div class="card-header">
+    <span class="icon">📁</span> Project Progress Summary
+  </div>
+
+  {% if proj_stats %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Customer</th>
+          <th>Total</th>
+          <th>Completed</th>
+          <th>In Progress</th>
+          <th>Overdue</th>
+          <th>Completion</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in proj_stats %}
+        <tr>
+          <td style="font-weight:600; color:#1a3c5e;">{{ p.name }}</td>
+          <td style="font-size:12px; color:#556;">{{ p.customer or '—' }}</td>
+          <td style="text-align:center;">{{ p.total }}</td>
+          <td style="text-align:center;">
+            <span style="color:#2e7d32; font-weight:700;">{{ p.done }}</span>
+          </td>
+          <td style="text-align:center;">
+            <span style="color:#e65100; font-weight:700;">{{ p.prog }}</span>
+          </td>
+          <td style="text-align:center;">
+            {% if p.overdue > 0 %}
+              <span class="badge" style="background:#fdecea; color:#c62828; border:1px solid #ef9a9a;">
+                {{ p.overdue }} overdue
+              </span>
+            {% else %}
+              <span style="color:#2e7d32; font-size:12px; font-weight:600;">On track</span>
+            {% endif %}
+          </td>
+          <td style="min-width:120px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div class="progress-wrap" style="flex:1;">
+                <div class="progress-bar" style="width:{{ p.pct }}%;"></div>
+              </div>
+              <span style="font-size:12px; font-weight:700; color:#2e75b6; white-space:nowrap;">
+                {{ p.pct }}%
+              </span>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="color:#8892a0; font-size:13px; text-align:center; padding: 32px 0;">
+    No projects found. <a href="{{ url_for('projects') }}" style="color:#2e75b6;">Create a project</a> to get started.
+  </p>
+  {% endif %}
+</div>
+
+<!-- Workflow sequence legend -->
+<div class="card" style="padding: 18px 30px;">
+  <div style="font-size:12px; font-weight:700; color:#556; text-transform:uppercase; letter-spacing:.5px; margin-bottom:12px;">
+    Commissioning Workflow Sequence
+  </div>
+  <div class="seq-flow">
+    <span class="seq-step s1">① Mechanical</span>
+    <span class="seq-arrow">→</span>
+    <span class="seq-step s2">② Utilities</span>
+    <span class="seq-arrow">→</span>
+    <span class="seq-step s3">③ Electrical</span>
+    <span class="seq-arrow">→</span>
+    <span class="seq-step s4">④ Test Run</span>
+  </div>
+</div>
+
+{% endblock %}

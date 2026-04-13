@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In – Workflow System</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .top-bar {
+      background: #1a3c5e;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      padding: 0 28px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+    .top-bar .brand { color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 9px; }
+    .top-bar .dot   { width: 9px; height: 9px; background: #5ba3d9; border-radius: 50%; }
+    .top-bar .sub   { font-size: 11px; font-weight: 400; color: #8ab4d4; margin-left: 4px; }
+    .wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 16px;
+    }
+    .login-card {
+      background: #fff;
+      border: 1px solid #dde3ea;
+      border-radius: 10px;
+      padding: 44px 44px 36px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.10);
+    }
+    .login-card h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1a3c5e;
+      margin-bottom: 6px;
+    }
+    .login-card p.sub {
+      font-size: 13px;
+      color: #8892a0;
+      margin-bottom: 32px;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #556;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-top: 18px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1px solid #c8d0db;
+      border-radius: 5px;
+      font-size: 13px;
+      color: #1a1a2e;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus {
+      outline: none;
+      border-color: #2e75b6;
+      box-shadow: 0 0 0 3px rgba(46,117,182,.12);
+    }
+    .btn-login {
+      display: block;
+      width: 100%;
+      padding: 11px;
+      margin-top: 30px;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      background: #2e75b6;
+      color: #fff;
+      text-align: center;
+      transition: filter .15s;
+    }
+    .btn-login:hover { filter: brightness(1.08); }
+    .hint { font-size: 11px; color: #aab; text-align: center; margin-top: 18px; }
+    .alert {
+      padding: 10px 14px;
+      border-radius: 5px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .alert-danger { background: #fdecea; border-left: 4px solid #c62828; color: #b71c1c; }
+    footer {
+      text-align: center;
+      color: #aab;
+      font-size: 11px;
+      padding: 18px;
+      border-top: 1px solid #e2e8f0;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="brand">
+      <span class="dot"></span>
+      Workflow System
+      <span class="sub">Installation &amp; Commissioning Tracker</span>
+    </div>
+  </div>
+
+  <div class="wrapper">
+    <div class="login-card">
+      <h2>Sign In</h2>
+      <p class="sub">Enter your credentials to access the system</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">⚠ {{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('login') }}">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="Enter username" autocomplete="username" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter password" autocomplete="current-password" required>
+
+        <button type="submit" class="btn-login">Sign In</button>
+      </form>
+
+      <p class="hint">Contact your system administrator for access</p>
+    </div>
+  </div>
+
+  <footer>Workflow System &mdash; Installation &amp; Commissioning &mdash; &copy; 2026</footer>
+</body>
+</html>

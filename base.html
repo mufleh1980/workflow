@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Workflow System{% endblock %}</title>
+  <style>
+    /* ── reset & base ─────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 14px; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f0f4f8;
+      color: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── navbar ───────────────────────────────────────────────────────── */
+    nav {
+      background: #1a3c5e;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      padding: 0 28px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    nav .brand {
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .2px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+    }
+    nav .brand .dot {
+      width: 9px; height: 9px;
+      background: #5ba3d9;
+      border-radius: 50%;
+    }
+    nav .brand .sub {
+      font-size: 11px;
+      font-weight: 400;
+      color: #8ab4d4;
+      margin-left: 4px;
+    }
+    nav .links {
+      margin-left: auto;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    nav .links a {
+      color: #8ab4d4;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 4px;
+      transition: background .15s, color .15s;
+    }
+    nav .links a:hover     { color: #fff; background: rgba(255,255,255,.08); }
+    nav .links a.active    { color: #fff; background: rgba(91,163,217,.25); font-weight: 600; }
+    nav .links .sep        { width: 1px; height: 20px; background: rgba(255,255,255,.15); margin: 0 4px; }
+    nav .links a.logout    { color: #f4a261; }
+    nav .links a.logout:hover { color: #fff; background: rgba(244,162,97,.2); }
+
+    /* ── page container ───────────────────────────────────────────────── */
+    .container {
+      max-width: 1020px;
+      margin: 32px auto;
+      padding: 0 20px;
+      flex: 1;
+    }
+
+    /* ── flash messages ───────────────────────────────────────────────── */
+    .flash-wrap { margin-bottom: 20px; }
+    .alert {
+      padding: 11px 16px;
+      border-radius: 5px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .alert::before { font-size: 15px; flex-shrink: 0; }
+    .alert-success { background: #e8f5e9; border-left: 4px solid #2e7d32; color: #1b5e20; }
+    .alert-success::before { content: "✓"; }
+    .alert-danger  { background: #fdecea; border-left: 4px solid #c62828; color: #b71c1c; }
+    .alert-danger::before  { content: "⚠"; }
+    .alert-info    { background: #e3f2fd; border-left: 4px solid #1565c0; color: #0d47a1; }
+    .alert-info::before    { content: "ℹ"; }
+
+    /* ── cards ────────────────────────────────────────────────────────── */
+    .card {
+      background: #fff;
+      border: 1px solid #dde3ea;
+      border-radius: 7px;
+      padding: 26px 30px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 5px rgba(0,0,0,.06);
+    }
+    .card-header {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1a3c5e;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e8edf3;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .card-header .icon { font-size: 16px; }
+
+    /* ── forms ────────────────────────────────────────────────────────── */
+    .form-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+    .form-col { flex: 1; min-width: 140px; }
+    .form-col.wide { flex: 2; }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #556;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    input[type=text], input[type=password], input[type=date],
+    select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #c8d0db;
+      border-radius: 5px;
+      font-size: 13px;
+      color: #1a1a2e;
+      background: #fff;
+      transition: border-color .15s, box-shadow .15s;
+      appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2e75b6;
+      box-shadow: 0 0 0 3px rgba(46,117,182,.12);
+    }
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23667' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 30px; }
+    textarea { resize: vertical; min-height: 72px; }
+
+    /* ── buttons ──────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 20px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: filter .15s, transform .1s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: #2e75b6; color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-success { background: #2e7d32; color: #fff; }
+    .btn-success:hover { filter: brightness(1.1); }
+    .btn-sm { padding: 5px 13px; font-size: 12px; }
+
+    /* ── tables ───────────────────────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      background: #1a3c5e;
+      color: #fff;
+      text-align: left;
+      padding: 11px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      white-space: nowrap;
+    }
+    th:first-child { border-radius: 5px 0 0 0; }
+    th:last-child  { border-radius: 0 5px 0 0; }
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #eaeff5;
+      vertical-align: middle;
+      color: #222;
+    }
+    tr:nth-child(even) td { background: #f7fafd; }
+    tr:hover td { background: #eef4fb; }
+
+    /* ── badges ───────────────────────────────────────────────────────── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 11px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .2px;
+    }
+    .badge::before { font-size: 8px; }
+    .badge-completed { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+    .badge-completed::before { content: "●"; }
+    .badge-progress  { background: #fff3e0; color: #e65100; border: 1px solid #ffcc80; }
+    .badge-progress::before  { content: "●"; }
+    .badge-notstart  { background: #f3f4f6; color: #5e6575; border: 1px solid #d1d5db; }
+    .badge-notstart::before  { content: "○"; }
+
+    /* ── status select inline ─────────────────────────────────────────── */
+    .status-form { display: flex; align-items: center; gap: 7px; }
+    .status-select {
+      padding: 5px 28px 5px 9px;
+      border: 1px solid #c8d0db;
+      border-radius: 4px;
+      font-size: 12px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23667' d='M5 6L0 0h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    /* ── sequence badge ───────────────────────────────────────────────── */
+    .seq-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      background: #2e75b6;
+      flex-shrink: 0;
+    }
+
+    /* ── stat cards (dashboard) ───────────────────────────────────────── */
+    .stat-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+    .stat-card {
+      flex: 1;
+      min-width: 130px;
+      background: #fff;
+      border: 1px solid #dde3ea;
+      border-radius: 8px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .stat-card .num {
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1;
+      color: #1a3c5e;
+    }
+    .stat-card .lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      color: #8892a0;
+      margin-top: 7px;
+    }
+    .stat-card.green .num  { color: #2e7d32; }
+    .stat-card.orange .num { color: #e65100; }
+    .stat-card.red .num    { color: #c62828; }
+
+    /* ── progress bar ─────────────────────────────────────────────────── */
+    .progress-wrap {
+      background: #e8edf3;
+      border-radius: 6px;
+      height: 8px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #2e75b6, #5ba3d9);
+      border-radius: 6px;
+      transition: width .4s ease;
+    }
+
+    /* ── sequence flow indicator ──────────────────────────────────────── */
+    .seq-flow {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      font-size: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .seq-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 12px;
+      color: #fff;
+    }
+    .seq-step.s1 { background: #2e7d32; }
+    .seq-step.s2 { background: #1565c0; }
+    .seq-step.s3 { background: #6a1b9a; }
+    .seq-step.s4 { background: #b71c1c; }
+    .seq-arrow {
+      color: #aab;
+      font-size: 16px;
+      padding: 0 4px;
+    }
+
+    /* ── overdue highlight ────────────────────────────────────────────── */
+    tr.overdue td { background: #fff8f6 !important; }
+    tr.overdue td:first-child { border-left: 3px solid #c62828; }
+
+    /* ── footer ───────────────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      color: #aab;
+      font-size: 11px;
+      padding: 20px;
+      border-top: 1px solid #e2e8f0;
+      background: #fff;
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+{% if session.user %}
+<nav>
+  <a href="{{ url_for('projects') }}" class="brand">
+    <span class="dot"></span>
+    Workflow System
+    <span class="sub">Installation &amp; Commissioning Tracker</span>
+  </a>
+  <div class="links">
+    <a href="{{ url_for('projects') }}" class="{% if request.endpoint == 'projects' %}active{% endif %}">Projects</a>
+    <a href="{{ url_for('tasks') }}"    class="{% if request.endpoint == 'tasks'    %}active{% endif %}">Tasks</a>
+    <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+    <span class="sep"></span>
+    <a href="{{ url_for('logout') }}" class="logout">Sign Out</a>
+  </div>
+</nav>
+{% endif %}
+
+<div class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-wrap">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<footer>
+  Workflow System &mdash; Installation &amp; Commissioning Tracker &mdash; &copy; 2026
+</footer>
+
+</body>
+</html>

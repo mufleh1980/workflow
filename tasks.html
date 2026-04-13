@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Tasks – Workflow System{% endblock %}
+
+{% block content %}
+
+<!-- Add Task -->
+<div class="card">
+  <div class="card-header">
+    <span class="icon">➕</span> Add Task
+  </div>
+  <form method="POST" action="{{ url_for('tasks') }}">
+    <div class="form-row">
+      <div class="form-col wide">
+        <label for="project_id">Project</label>
+        <select id="project_id" name="project_id" required>
+          <option value="">— Select project —</option>
+          {% for proj in projects %}
+            <option value="{{ proj.id }}">{{ proj.project_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-col">
+        <label for="activity">Activity / Step</label>
+        <select id="activity" name="activity" required>
+          <option value="">— Select —</option>
+          {% for act in activities %}
+            <option value="{{ act }}">{{ act }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-col">
+        <label for="owner">Owner</label>
+        <select id="owner" name="owner" required>
+          <option value="">— Select —</option>
+          {% for o in owners %}
+            <option value="{{ o }}">{{ o }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-col">
+        <label for="due_date">Due Date</label>
+        <input type="date" id="due_date" name="due_date" required>
+      </div>
+      <div class="form-col" style="display:flex; align-items:flex-end;">
+        <button type="submit" class="btn btn-primary" style="width:100%;">Add Task</button>
+      </div>
+    </div>
+    <div class="form-row" style="margin-top:12px;">
+      <div class="form-col" style="flex:1;">
+        <label for="remarks">Remarks (optional)</label>
+        <input type="text" id="remarks" name="remarks" placeholder="Any notes about this task…">
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Workflow Sequence Reference -->
+<div class="card" style="padding: 18px 30px;">
+  <div style="font-size:12px; font-weight:700; color:#556; text-transform:uppercase; letter-spacing:.5px; margin-bottom:12px;">
+    Workflow Sequence Enforced
+  </div>
+  <div class="seq-flow">
+    <span class="seq-step s1">① Mechanical</span>
+    <span class="seq-arrow">→</span>
+    <span class="seq-step s2">② Utilities</span>
+    <span class="seq-arrow">→</span>
+    <span class="seq-step s3">③ Electrical</span>
+    <span class="seq-arrow">→</span>
+    <span class="seq-step s4">④ Test Run</span>
+  </div>
+  <p style="font-size:12px; color:#8892a0; margin-top:8px;">
+    Each step must be <strong>Completed</strong> before the next step can be progressed.
+  </p>
+</div>
+
+<!-- Task List -->
+<div class="card">
+  <div class="card-header">
+    <span class="icon">📝</span>
+    Task List
+    <span style="margin-left:auto; font-size:12px; font-weight:400; color:#8892a0;">
+      {{ tasks | length }} task(s)
+    </span>
+  </div>
+
+  {% if tasks %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Seq</th>
+          <th>Project</th>
+          <th>Activity</th>
+          <th>Owner</th>
+          <th>Due Date</th>
+          <th>Status</th>
+          <th>Remarks</th>
+          <th>Update</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for task in tasks %}
+        {% set is_overdue = task.due_date < today and task.status != 'Completed' %}
+        <tr {% if is_overdue %}class="overdue"{% endif %}>
+          <td>
+            <span class="seq-pill">{{ task.sequence_order }}</span>
+          </td>
+          <td style="font-size:12px; color:#556; max-width:160px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+            {{ task.project_name }}
+          </td>
+          <td style="font-weight:600;">{{ task.activity }}</td>
+          <td>{{ task.owner }}</td>
+          <td>
+            {{ task.due_date }}
+            {% if is_overdue %}
+              <span style="color:#c62828; font-size:10px; font-weight:700; margin-left:4px;">OVERDUE</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if task.status == 'Completed' %}
+              <span class="badge badge-completed">Completed</span>
+            {% elif task.status == 'In Progress' %}
+              <span class="badge badge-progress">In Progress</span>
+            {% else %}
+              <span class="badge badge-notstart">Not Started</span>
+            {% endif %}
+          </td>
+          <td style="font-size:12px; color:#8892a0; max-width:140px;">
+            {{ task.remarks or '—' }}
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('update_task', task_id=task.id) }}"
+                  class="status-form">
+              <select name="status" class="status-select">
+                <option value="Not Started" {% if task.status == 'Not Started' %}selected{% endif %}>Not Started</option>
+                <option value="In Progress" {% if task.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                <option value="Completed"   {% if task.status == 'Completed'   %}selected{% endif %}>Completed</option>
+              </select>
+              <button type="submit" class="btn btn-sm btn-success">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="color:#8892a0; font-size:13px; text-align:center; padding: 32px 0;">
+    No tasks yet. Use the form above to add the first task.
+  </p>
+  {% endif %}
+</div>
+
+{% endblock %}

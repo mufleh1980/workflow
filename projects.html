@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Projects – Workflow System{% endblock %}
+
+{% block content %}
+
+<!-- Create Project -->
+<div class="card">
+  <div class="card-header">
+    <span class="icon">📁</span> Create New Project
+  </div>
+  <form method="POST" action="{{ url_for('projects') }}">
+    <div class="form-row">
+      <div class="form-col wide">
+        <label for="project_name">Project Name</label>
+        <input type="text" id="project_name" name="project_name"
+               placeholder="e.g. Judi Foods Libya – E3 Speed Hyper Line" required>
+      </div>
+      <div class="form-col">
+        <label for="customer">Customer</label>
+        <input type="text" id="customer" name="customer" placeholder="e.g. Judi Foods">
+      </div>
+      <div class="form-col">
+        <label for="site">Site</label>
+        <input type="text" id="site" name="site" placeholder="e.g. Tripoli, Libya">
+      </div>
+    </div>
+    <div class="form-row" style="margin-top: 14px;">
+      <div class="form-col">
+        <label for="planned_start">Planned Start</label>
+        <input type="date" id="planned_start" name="planned_start" required>
+      </div>
+      <div class="form-col">
+        <label for="planned_finish">Planned Finish</label>
+        <input type="date" id="planned_finish" name="planned_finish" required>
+      </div>
+      <div class="form-col" style="display:flex; align-items:flex-end;">
+        <button type="submit" class="btn btn-primary" style="width:100%;">
+          + Add Project
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Project Listing -->
+<div class="card">
+  <div class="card-header">
+    <span class="icon">📋</span>
+    Existing Projects
+    <span style="margin-left:auto; font-size:12px; font-weight:400; color:#8892a0;">
+      {{ projects | length }} project(s)
+    </span>
+  </div>
+
+  {% if projects %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Project Name</th>
+          <th>Customer</th>
+          <th>Site</th>
+          <th>Planned Start</th>
+          <th>Planned Finish</th>
+          <th>Tasks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for proj in projects %}
+        <tr>
+          <td style="color:#8892a0; font-size:12px;">{{ proj.id }}</td>
+          <td>
+            <a href="{{ url_for('tasks') }}?project={{ proj.id }}"
+               style="color:#1a3c5e; font-weight:600; text-decoration:none;">
+              {{ proj.project_name }}
+            </a>
+          </td>
+          <td>{{ proj.customer or '—' }}</td>
+          <td>{{ proj.site or '—' }}</td>
+          <td>{{ proj.planned_start or '—' }}</td>
+          <td>{{ proj.planned_finish or '—' }}</td>
+          <td>
+            <a href="{{ url_for('tasks') }}" class="btn btn-sm btn-primary" style="text-decoration:none;">
+              View Tasks
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="color:#8892a0; font-size:13px; text-align:center; padding: 32px 0;">
+    No projects yet. Use the form above to create your first project.
+  </p>
+  {% endif %}
+</div>
+
+{% endblock %}
